@@ -14,7 +14,7 @@ if not API_KEY:
 
 client = genai.Client(api_key=API_KEY)
 
-def explain_prediction(prediction, attendance, quiz, assignment, moodle, missed, gpa):
+def explain_prediction(prediction, attendance, test, assignment, moodle, missed, missedtest):
     prompt = f"""
 You are an academic support assistant.
 
@@ -26,7 +26,7 @@ Student Information
 
 Attendance Percentage: {attendance}%
 
-Quiz Average: {quiz}%
+Test Average: {test}%
 
 Assignment Average: {assignment}%
 
@@ -34,7 +34,7 @@ Moodle Activity: {moodle}
 
 Missed Submissions: {missed}
 
-Previous GPA: {gpa}%
+Missed Tests: {missedtest}
 
 Your task is to explain WHY the model may have made this prediction.
 
@@ -97,11 +97,11 @@ if __name__ == "__main__":
     explanation = explain_prediction(
         prediction=prediction,
         attendance=72,
-        quiz=68,
+        test=68,
         assignment=65,
-        moodle=54,
+        moodle=25,
         missed=1,
-        gpa=69
+        missedtest=3
     )
 
 

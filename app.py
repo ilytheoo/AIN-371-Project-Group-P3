@@ -30,11 +30,11 @@ def health():
 def validate_student_data(data):
     required_fields = [
         "attendance_percentage",
-        "quiz_average",
+        "test_average",
         "assignment_average",
         "moodle_activity",
         "missed_submissions",
-        "previous_gpa"
+        "missed_test_days"
     ]
 
     for field in required_fields:
@@ -46,20 +46,20 @@ def validate_student_data(data):
     if not (0 <= data["attendance_percentage"] <= 100):
         return False, f"Attendance percentage must be between 0 and 100"
 
-    if not (0 <= data["quiz_average"] <= 100):
-        return False, f"Quiz average must be between 0 and 100"
+    if not (0 <= data["test_average"] <= 100):
+        return False, f"Test average must be between 0 and 100"
 
     if not (0 <= data["assignment_average"] <= 100):
         return False, f"Assignment average must be between 0 and 100"
 
-    if not (0 <= data["moodle_activity"] <= 100):
-        return False, f"Moodle activity must be between 0 and 100"
+    if not (0 <= data["moodle_activity"] <= 25):
+        return False, f"Moodle activity must be between 0 and 25"
 
-    if not (0 <= data["missed_submissions"] <= 100):
-        return False, f"Missed submissions must be between 0 and 100"
+    if not (0 <= data["missed_submissions"] <= 8):
+        return False, f"Missed submissions must be between 0 and 8"
 
-    if not (0 <= data["previous_gpa"] <= 100):
-        return False, f"Previous GPA must be between 0 and 100"
+    if not (0 <= data["missed_test_days"] <= 3):
+        return False, f"Missed test days must be between 0 and 3"
 
     return True, ""
 
@@ -95,11 +95,11 @@ def predict():
 
     prediction = predict_student(
         attendance_percentage=data["attendance_percentage"],
-        quiz_average=data["quiz_average"],
+        test_average=data["test_average"],
         assignment_average=data["assignment_average"],
         moodle_activity=data["moodle_activity"],
         missed_submissions=data["missed_submissions"],
-        previous_gpa=data["previous_gpa"]
+        missed_test_days=data["missed_test_days"]
     )
 
     # generate gemini explanation
@@ -107,11 +107,11 @@ def predict():
     explanation = explain_prediction(
         prediction=prediction,
         attendance=data["attendance_percentage"],
-        quiz=data["quiz_average"],
+        test=data["test_average"],
         assignment=data["assignment_average"],
         moodle=data["moodle_activity"],
         missed=data["missed_submissions"],
-        gpa=data["previous_gpa"]
+        missedtest=data["missed_test_days"]
     )
 
     #Return response
@@ -122,16 +122,16 @@ def predict():
         "student_data": {
             "attendance_percentage":
                 data["attendance_percentage"],
-            "quiz_average":
-                data["quiz_average"],
+            "test_average":
+                data["test_average"],
             "assignment_average":
                 data["assignment_average"],
             "moodle_activity":
                 data["moodle_activity"],
             "missed_submissions":
                 data["missed_submissions"],
-            "previous_gpa":
-                data["previous_gpa"]
+            "missed_test_days":
+                data["missed_test_days"]
         },
         "gemini_explanation": explanation
     }), 200

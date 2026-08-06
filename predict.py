@@ -1,11 +1,9 @@
 import joblib
 import pandas as pd
 
-from train_model import result
-
 try:
 
-    model = joblib.load("models/model.pkl")
+    model = joblib.load("models/best_model.pkl")
     scaler = joblib.load("models/scaler.pkl")
     label_encoder = joblib.load("models/label_encoder.pkl")
     print("Machine learning model loaded successfully.")
@@ -18,20 +16,18 @@ except Exception as e:
 
 #Feature names
 
-FEATURE_NAMES = ["attendance_percentage","quiz_average","assignment_average","moodle_activity",
-    "missed_submissions","previous_gpa"]
+FEATURE_NAMES = ["attendance_percentage","test_average","assignment_average","moodle_activity","missed_submissions","missed_test_days"]
 
 #prediction function
 
-def predict_student(attendance_percentage,quiz_average,assignment_average,moodle_activity,missed_submissions,previous_gpa):
-
+def predict_student(attendance_percentage,test_average,assignment_average,moodle_activity,missed_submissions,missed_test_days):
     student = pd.DataFrame([{
         "attendance_percentage": attendance_percentage,
-        "quiz_average": quiz_average,
+        "test_average": test_average,
         "assignment_average": assignment_average,
         "moodle_activity": moodle_activity,
         "missed_submissions": missed_submissions,
-        "previous_gpa": previous_gpa
+        "missed_test_days": missed_test_days
     }])
 
     #scale data
@@ -45,19 +41,19 @@ def predict_student(attendance_percentage,quiz_average,assignment_average,moodle
 
 #operational probability function
 
-def predict_probability(attendance_percentage,quiz_average,assignment_average,moodle_activity,missed_submissions,previous_gpa):
+def predict_probability(attendance_percentage,test_average,assignment_average,moodle_activity,missed_submissions,missed_test_days):
     student = pd.DataFrame([{
         "attendance_percentage": attendance_percentage,
-        "quiz_average": quiz_average,
+        "test_average": test_average,
         "assignment_average": assignment_average,
         "moodle_activity": moodle_activity,
         "missed_submissions": missed_submissions,
-        "previous_gpa": previous_gpa
+        "missed_test_days": missed_test_days
     }])
 
     student_scaled = scaler.transform(student)
 
-    if hasattr(student_scaled, "predict_proba"):
+    if hasattr(model, "predict_proba"):
         probabilties = model.predict_proba(student_scaled)[0]
         classes = label_encoder.inverse_transform(range(len(probabilties)))
 
@@ -71,25 +67,32 @@ def predict_probability(attendance_percentage,quiz_average,assignment_average,mo
 #Test the model
 
 if __name__ == "__main__":
+    test_attendance = 25
+    test_test_average = 38
+    test_assignment_average = 35
+    test_moodle_activity = 2
+    test_missed_submissions = 6
+    test_missed_test_days = 3
+
     prediction = predict_student(
-        attendance_percentage=82,
-        quiz_average=74,
-        assignment_average=79,
-        moodle_activity=70,
-        missed_submissions=1,
-        previous_gpa=76
+        attendance_percentage=test_attendance,
+        test_average=test_test_average,
+        assignment_average=test_assignment_average,
+        moodle_activity=test_moodle_activity,
+        missed_submissions=test_missed_submissions,
+        missed_test_days=test_missed_test_days
     )
 
     print("\n")
     print(prediction)
 
     probabilities = predict_probability(
-        attendance_percentage=82,
-        quiz_average=74,
-        assignment_average=79,
-        moodle_activity=70,
-        missed_submissions=1,
-        previous_gpa=76
+        attendance_percentage=test_attendance,
+        test_average=test_test_average,
+        assignment_average=test_assignment_average,
+        moodle_activity=test_moodle_activity,
+        missed_submissions=test_missed_submissions,
+        missed_test_days=test_missed_test_days
     )
 
     if probabilities:
@@ -98,4 +101,4 @@ if __name__ == "__main__":
         print("\n")
 
         for risk, probability in probabilities.items():
-            print(f"{risk}: {probability*100}%")
+            print(f"{risk}: {probability}%")
