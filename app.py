@@ -6,6 +6,11 @@ from flask_cors import CORS
 from predict import predict_student
 from gemini_service import explain_prediction
 
+from database import engine
+from sqlalchemy import text
+
+import hashlib
+
 #Create flask app
 
 app = Flask(__name__)
@@ -63,6 +68,12 @@ def validate_student_data(data):
 
     return True, ""
 
+#Cache key generator
+
+def generate_cache_key(data):
+    combined = f"{data['attendance_percentage']}_{data['test_average']}_{data['assignment_average']}_{data['moodle_activity']}_{data['missed_submissions']}_{data['missed_test_days']}"
+    return hashlib.sha256(combined.encode()).hexdigest()
+
 #predict endpoint
 
 @app.route("/predict", methods=["POST"])
@@ -91,6 +102,12 @@ def predict():
             "message": str(e)
         }),500
 
+    cache_key = generate_cache_key(data)
+
+    with engine.connect() as conn:
+        result = conn.execute(text("SELECT cached_response FROM cache WHERE cache_key = :key"), {"key": cache_key})
+        row = result.fetchone()
+
     #make machine learning prediction
 
     prediction = predict_student(
@@ -102,17 +119,27 @@ def predict():
         missed_test_days=data["missed_test_days"]
     )
 
-    # generate gemini explanation
+# generate gemini explanation
 
-    explanation = explain_prediction(
-        prediction=prediction,
-        attendance=data["attendance_percentage"],
-        test=data["test_average"],
-        assignment=data["assignment_average"],
-        moodle=data["moodle_activity"],
-        missed=data["missed_submissions"],
-        missedtest=data["missed_test_days"]
-    )
+    if row:
+        explanation = row[0]
+    else:
+        explanation = explain_prediction(
+            prediction=prediction,
+            attendance=data["attendance_percentage"],
+            test=data["test_average"],
+            assignment=data["assignment_average"],
+            moodle=data["moodle_activity"],
+            missed=data["missed_submissions"],
+            missedtest=data["missed_test_days"]
+        )
+        with engine.connect() as conn:
+            if not explanation.startswith("Gemini Error:"):
+                conn.execute(
+                    text("INSERT INTO cache (cache_key, cached_response) VALUES (:key, :response)"),
+                    {"key": cache_key, "response": explanation}
+                )
+                conn.commit()
 
     #Return response
 
