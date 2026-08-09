@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Academic Risk Prediction Assistant</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+        <h1>Academic Risk Prediction Assistant</h1>
+
+        <form id="riskForm">
+            <label for="attendance">Attendance(%):</label>
+            <input type="number" id="attendance" required min="0" max="100"><br><br>
+            
+            <label for="assessmentResults">Assessment Results(%):</label>
+            <input tyoe="number" id="assessmentResults" required min="1" max="100"><br><br>
+
+            <label for="engagement">Engagement Level(1-10):</label>
+            <input type="number" id="engagement" required min="1" max="10"><br><br>
+
+            <button type="submit">Predict Risk</button>
+        </form>
+
+        <div class="loading" style="display:none;">Loading...</div>
+        <div class="error" style="color:red; display:none;"></div>
+        <div id="result"></div>
+
+        <script src="script.js"></script>
+    </body>
+</html>
