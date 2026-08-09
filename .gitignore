@@ -1,0 +1,5 @@
+﻿.env
+__pycache__/
+*.pyc
+.idea/
+AIN-371-Project-Group-P3/
