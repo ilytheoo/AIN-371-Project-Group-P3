@@ -13,7 +13,7 @@ from openai import OpenAI
 
 load_dotenv()
 
-API_KEY = os.getenv("NVIDIA_API_KEY")
+API_KEY = os.getenv("GROQ_API_KEY")
 
 if not API_KEY:
     raise Exception("NVIDIA API key not found in .env file.")
@@ -22,14 +22,19 @@ if not API_KEY:
 # NVIDIA CLIENT
 # ==========================================================
 
+#client = OpenAI(
+#    api_key=API_KEY,
+#    base_url="https://integrate.api.nvidia.com/v1",
+#    timeout=3000,
+#)
+
+#MODEL_NAME = "google/gemma-4-31b-it"
 client = OpenAI(
-    api_key=API_KEY,
-    base_url="https://integrate.api.nvidia.com/v1",
-    timeout=3000,
+    api_key=os.getenv("GROQ_API_KEY"),
+    base_url="https://api.groq.com/openai/v1"
 )
 
-# Replace this with the exact model ID from NVIDIA
-MODEL_NAME = "google/gemma-4-31b-it"
+MODEL_NAME = "openai/gpt-oss-120b"
 
 # ==========================================================
 # GENERATE EXPLANATION
@@ -105,6 +110,84 @@ Rules:
     except Exception as e:
         import traceback
         traceback.print_exc()
+        return f"NVIDIA API Error: {str(e)}"
+
+
+# ==========================================================
+# CHATBOT
+# ==========================================================
+
+def chat_with_student(question, prediction, student, conversation):
+
+    system_prompt = f"""
+You are an AI Academic Support Assistant.
+
+The student has already received this prediction:
+
+Prediction: {prediction}
+
+Student Information:
+
+Attendance: {student['attendance_percentage']}%
+Test Average: {student['test_average']}%
+Assignment Average: {student['assignment_average']}%
+Moodle Activity: {student['moodle_activity']}
+Missed Submissions: {student['missed_submissions']}
+Missed Test Days: {student['missed_test_days']}
+
+You must ONLY answer questions related to:
+
+• Academic performance
+• Academic risk prediction
+• Attendance
+• Test marks
+• Assignment marks
+• Moodle activity
+• Missed submissions
+• Missed test days
+• Study skills
+• Time management
+• Improving academic performance
+• Academic support services
+
+If the student asks anything outside these topics, politely reply:
+
+"I'm only able to answer questions about your academic risk prediction and ways to improve your academic performance."
+
+Do not answer questions about politics, programming, mathematics, sports, current events, or any unrelated topic.
+
+Keep answers between 50 and 150 words.
+Be supportive, encouraging and professional.
+"""
+
+    try:
+
+        messages = [
+            {
+                "role": "system",
+                "content": system_prompt
+            }
+        ]
+
+        # Add previous conversation
+        messages.extend(conversation)
+
+        response = client.chat.completions.create(
+
+            model=MODEL_NAME,
+
+            messages=messages,
+
+            temperature=0.3,
+
+            max_tokens=150
+
+        )
+
+        return response.choices[0].message.content
+
+    except Exception as e:
+
         return f"NVIDIA API Error: {str(e)}"
 
 # ==========================================================

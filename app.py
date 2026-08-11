@@ -4,7 +4,7 @@ from flask import Flask, request, jsonify, app, render_template
 from flask_cors import CORS
 
 from predict import predict_student
-from ai_service import explain_prediction, generate_summary
+from ai_service import explain_prediction, generate_summary, chat_with_student
 
 #Create flask app
 
@@ -142,6 +142,30 @@ def predict():
             "Meet with your lecturer."
         ]
     }), 200
+
+#chatbot
+@app.route("/chat", methods=["POST"])
+def chat():
+
+    data = request.get_json()
+
+    response = chat_with_student(
+
+        question=data["question"],
+
+        prediction=data["prediction"],
+
+        student=data["student"],
+
+        conversation=data["conversation"]
+
+    )
+
+    return jsonify({
+
+        "response": response
+
+    })
 
 #404 error handling
 
