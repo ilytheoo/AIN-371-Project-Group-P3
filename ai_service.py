@@ -3,10 +3,10 @@
 # ==========================================================
 
 import os
-
 from dotenv import load_dotenv
 from openai import OpenAI
- 
+
+
 # ==========================================================
 # LOAD ENVIRONMENT VARIABLES
 # ==========================================================
@@ -16,25 +16,20 @@ load_dotenv()
 API_KEY = os.getenv("GROQ_API_KEY")
 
 if not API_KEY:
-    raise Exception("NVIDIA API key not found in .env file.")
+    raise Exception("Groq API key not found in .env file.")
+
 
 # ==========================================================
-# NVIDIA CLIENT
+# GROQ CLIENT
 # ==========================================================
 
-#client = OpenAI(
-#    api_key=API_KEY,
-#    base_url="https://integrate.api.nvidia.com/v1",
-#    timeout=3000,
-#)
-
-#MODEL_NAME = "google/gemma-4-31b-it"
 client = OpenAI(
-    api_key=os.getenv("GROQ_API_KEY"),
+    api_key=API_KEY,
     base_url="https://api.groq.com/openai/v1"
 )
 
 MODEL_NAME = "openai/gpt-oss-120b"
+
 
 # ==========================================================
 # GENERATE EXPLANATION
@@ -87,7 +82,8 @@ Rules:
 
     try:
         print(MODEL_NAME)
-        print("Connecting to NVIDIA...", flush=True)
+        print("Connecting to Groq...", flush=True)
+
         response = client.chat.completions.create(
             model=MODEL_NAME,
             messages=[
@@ -102,15 +98,16 @@ Rules:
             ],
             temperature=0.3,
             max_tokens=300
-
         )
-        print("NVIDIA responded!", flush=True)
+
+        print("Groq responded!", flush=True)
+
         return response.choices[0].message.content
 
     except Exception as e:
         import traceback
         traceback.print_exc()
-        return f"NVIDIA API Error: {str(e)}"
+        return f"Groq API Error: {str(e)}"
 
 
 # ==========================================================
@@ -173,22 +170,18 @@ Be supportive, encouraging and professional.
         messages.extend(conversation)
 
         response = client.chat.completions.create(
-
             model=MODEL_NAME,
-
             messages=messages,
-
             temperature=0.3,
-
             max_tokens=150
-
         )
 
         return response.choices[0].message.content
 
     except Exception as e:
 
-        return f"NVIDIA API Error: {str(e)}"
+        return f"Groq API Error: {str(e)}"
+
 
 # ==========================================================
 # GENERATE SUMMARY
@@ -213,6 +206,7 @@ def generate_summary(prediction):
         prediction,
         "No summary available."
     )
+
 
 # ==========================================================
 # TEST
