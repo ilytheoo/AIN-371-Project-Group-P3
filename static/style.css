@@ -1,21 +1,72 @@
+/* ==========================================================================
+   Academic Risk Assistant — Dark Theme (+ Chat Section)
+   Risk colors are meaningful, not decorative: teal = Low, amber = Moderate,
+   coral = High. Reuse these tokens for any new UI, don't invent new accents.
+   ========================================================================== */
+
+:root {
+  --bg-page:        #12141c;
+  --bg-card:        #1a1d29;
+  --bg-input:       #21273a;
+  --border-subtle:  #2a2d3d;
+
+  --text-primary:   #f2f3f7;
+  --text-secondary: #9195a6;
+  --text-muted:     #5f6377;
+
+  --risk-low:          #2dd4a7;
+  --risk-low-bg:       rgba(45, 212, 167, 0.12);
+  --risk-moderate:     #f5b942;
+  --risk-moderate-bg:  rgba(245, 185, 66, 0.12);
+  --risk-high:         #f0616d;
+  --risk-high-bg:      rgba(240, 97, 109, 0.12);
+
+  --accent:         #8b7cf6;
+  --accent-hover:   #7a68e8;
+
+  /* Chat-specific accents */
+  --chat-user-bg:     #2d2a4a;
+  --chat-user-text:   #c9c2ff;
+  --chat-ai-bg:       #1e2230;
+  --chat-ai-text:     var(--text-primary);
+
+  --font-ui:   'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* { box-sizing: border-box; }
+
 body {
-    font-family: Arial, Helvetica, sans-serif;
-    padding: 20px;
-    background-color: #f4f4f4;
+    font-family: var(--font-ui);
+    padding: 40px 20px;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    margin: 0;
 }
 
 .container {
     max-width: 600px;
     margin: auto;
-    background: white;
-    padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 32px;
+    border-radius: var(--radius-lg);
 }
 
 h1 {
-    color: #333;
+    color: var(--text-primary);
     text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 28px;
+}
+
+h2 {
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 12px;
 }
 
 form {
@@ -24,53 +75,80 @@ form {
 
 label {
     display: block;
-    margin: 10px 0 5px;
-    font-weight: bold;
+    margin: 16px 0 6px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
 input {
     width: 100%;
-    padding: 8px;
-    margin-bottom: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+input::placeholder {
+    color: var(--text-muted);
 }
 
 button {
-    padding: 10px 15px;
-    background-color: #28a745;
+    padding: 12px 15px;
+    margin-top: 20px;
+    background-color: var(--accent);
     color: white;
     border: none;
+    border-radius: var(--radius-md);
     cursor: pointer;
     width: 100%;
-    font-size: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font-ui);
+    transition: background-color 0.15s ease;
 }
 
 button:hover {
-    background-color: #218838;
+    background-color: var(--accent-hover);
 }
 
 .loading {
     display: none;
-    font-weight: bold;
-    color: blue;
+    font-weight: 600;
+    color: var(--accent);
     margin-top: 15px;
+    text-align: center;
 }
 
 .error {
     display: none;
-    color: red;
+    color: var(--risk-high);
+    background: var(--risk-high-bg);
     margin-top: 15px;
-    font-weight: bold;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 14px;
 }
 
 #result {
     display: none;
-    margin-top: 20px;
-    padding: 15px;
-    border: 1px solid #ccc;
-    background-color: #f9f9f9;
-    border-radius: 5px;
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-input);
+    border-radius: var(--radius-lg);
 }
 
 #result h2 {
@@ -78,5 +156,122 @@ button:hover {
 }
 
 #result p {
-    margin: 8px 0;
+    margin: 10px 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#result strong {
+    color: var(--text-primary);
+}
+
+/* Risk badge — add class="risk-badge risk-badge--low" etc. via JS if desired */
+.risk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.risk-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.risk-badge--low      { color: var(--risk-low);      background: var(--risk-low-bg); }
+.risk-badge--moderate { color: var(--risk-moderate); background: var(--risk-moderate-bg); }
+.risk-badge--high     { color: var(--risk-high);     background: var(--risk-high-bg); }
+
+
+/* ==========================================================================
+   Academic Support Chat
+   script.js inserts plain <p><strong>You:</strong> ...</p> and
+   <p><strong>AI:</strong> ...</p> tags with no classes — so we target the
+   structure directly rather than needing JS changes.
+   ========================================================================== */
+
+#chatSection {
+    margin-top: 30px !important;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+#chatSection h2 {
+    margin-bottom: 16px;
+}
+
+#chatHistory {
+    height: 280px !important;
+    border: 1px solid var(--border-subtle) !important;
+    background: var(--bg-page);
+    border-radius: var(--radius-md);
+    padding: 16px !important;
+    overflow-y: auto;
+    margin-bottom: 14px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Each message is a <p> — style as a bubble */
+#chatHistory p {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 85%;
+    color: var(--text-primary);
+}
+
+/* CSS can't select a <p> based on its text content ("You" vs "AI"), and
+   script.js gives every message the same tag with no class — so without
+   editing script.js, we can't tell sender bubbles apart by color/alignment.
+   This gives every message a clean, consistent card; the bold label above
+   each one (styled below) is what actually distinguishes who said what. */
+
+#chatHistory p strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    color: var(--text-muted);
+}
+
+#chatHistory p {
+    background: var(--chat-ai-bg);
+    border: 1px solid var(--border-subtle);
+    align-self: flex-start;
+}
+
+#chatHistory hr {
+    display: none; /* the <hr> separators aren't needed once messages are bubbles */
+}
+
+#chatInput {
+    width: calc(100% - 100px) !important;
+    display: inline-block;
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+#sendButton {
+    width: 90px;
+    display: inline-block;
+    margin-top: 0;
+    margin-left: 8px;
+    vertical-align: middle;
+    padding: 10px 12px;
+}
+
+/* Layout row for input + button side by side */
+#chatSection > input,
+#chatSection > button {
+    box-sizing: border-box;
 }
