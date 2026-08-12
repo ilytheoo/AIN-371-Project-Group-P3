@@ -22,7 +22,6 @@ console.log("Result:", result);
 // PREDICT STUDENT RISK
 
 form.addEventListener("submit", async function (e) {
-
     e.preventDefault();
 
     loading.style.display = "block";
@@ -48,7 +47,9 @@ form.addEventListener("submit", async function (e) {
         });
 
         const data = await response.json();
+
         loading.style.display = "none";
+
         if (!response.ok || data.success === false) {
             error.style.display = "block";
             error.textContent = data.message || "Prediction failed.";
@@ -59,11 +60,20 @@ form.addEventListener("submit", async function (e) {
         latestPrediction = data.prediction;
         latestStudent = studentData;
 
-        // Clear previous chat
+        // Clear previous chat and show StudyBuddy's introduction
         conversation = [];
-        chatHistory.innerHTML = "";
+        chatHistory.innerHTML = `
+            <p class="chat-msg chat-msg--ai">
+                <strong>StudyBuddy:</strong>
+                Hi! 👋 I'm StudyBuddy, your academic support assistant.
+                I can help you understand your risk prediction and explain
+                what factors may be affecting it. Ask me anything about your results:)
+            </p>
+        `;
+
         // Show chatbot
         chatSection.style.display = "block";
+
         result.style.display = "block";
         result.innerHTML = `
             <h2>Prediction Result</h2>
@@ -71,9 +81,7 @@ form.addEventListener("submit", async function (e) {
             <p><strong>Summary:</strong> ${data.summary}</p>
             <p><strong>Explanation:</strong><br>${data.explanation}</p>
         `;
-    }
-
-    catch (err) {
+    } catch (err) {
         loading.style.display = "none";
         error.style.display = "block";
         error.textContent = "Unable to connect to the server.";
@@ -85,21 +93,26 @@ form.addEventListener("submit", async function (e) {
 
 sendButton.addEventListener("click", async function () {
     const question = chatInput.value.trim();
+
     if (question === "") return;
+
     // Display user message
     chatHistory.innerHTML += `
-        <p><strong>You:</strong> ${question}</p>
+        <p class="chat-msg chat-msg--user">
+            <strong>You:</strong> ${question}
+        </p>
     `;
+
     conversation.push({
         role: "user",
         content: question
     });
+
     chatInput.value = "";
 
     try {
         const response = await fetch("/chat", {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
@@ -114,35 +127,33 @@ sendButton.addEventListener("click", async function () {
         const data = await response.json();
 
         chatHistory.innerHTML += `
-            <p><strong>AI:</strong> ${data.response}</p>
-            <hr>
+            <p class="chat-msg chat-msg--ai">
+                <strong>StudyBuddy:</strong> ${data.response}
+            </p>
         `;
+
         conversation.push({
             role: "assistant",
             content: data.response
         });
+
         chatHistory.scrollTop = chatHistory.scrollHeight;
-    }
-    catch (err) {
+    } catch (err) {
         chatHistory.innerHTML += `
-            <p style="color:red;">
-                <strong>AI:</strong> Unable to contact the server.
+            <p class="chat-msg chat-msg--ai">
+                <strong>StudyBuddy:</strong> Unable to contact the server.
             </p>
         `;
+
         console.error(err);
     }
-
 });
 
 // PRESS ENTER TO SEND MESSAGE
 
 chatInput.addEventListener("keypress", function (e) {
-
     if (e.key === "Enter") {
-
         e.preventDefault();
-
         sendButton.click();
-
     }
 });
